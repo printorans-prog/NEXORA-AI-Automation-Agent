@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NEXORA AI - Workflow Automation Agent</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">NEXORA <span>AI</span></div>
+    <nav>
+      <a class="active" href="#upload-card">Excel Automation</a>
+      <a href="#agent-box">AI Agent</a>
+      <a class="soon">Workflow History <em>Phase 3</em></a>
+    </nav>
+    <div id="mode-badge" class="badge" title="">Checking...</div>
+  </aside>
+
+  <main>
+    <header>
+      <h1>Excel Automation</h1>
+      <p>Upload a messy spreadsheet. Clean it in one click, or tell the AI agent what you need in plain English.</p>
+    </header>
+
+    <section class="card" id="upload-card">
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept=".xlsx,.csv" hidden>
+        <strong id="drop-title">Click to choose a file</strong>
+        <span id="drop-sub">.xlsx or .csv, up to {{ max_mb }} MB</span>
+      </label>
+      <div class="actions">
+        <button id="run" disabled>Run automation</button>
+        <span class="hint">One-click clean-up and report</span>
+        <a href="/sample" class="link">Download a sample messy file</a>
+      </div>
+
+      <div class="agent-box" id="agent-box">
+        <h2>Ask the AI agent</h2>
+        <textarea id="instruction" maxlength="{{ max_chars }}" rows="3"
+          placeholder="Example: Remove duplicates, fill missing values with the median, and show total amount by category"></textarea>
+        <div class="chips" id="chips">
+          <button type="button" class="chip">Clean the data and show total amount by category</button>
+          <button type="button" class="chip">Remove duplicates and fill missing values with the median</button>
+          <button type="button" class="chip">Sales summary by month</button>
+          <button type="button" class="chip">Show total amount by region, top 3</button>
+        </div>
+        <div class="actions">
+          <button id="run-agent" disabled>Run AI agent</button>
+          <span class="hint" id="char-count">0 / {{ max_chars }}</span>
+        </div>
+      </div>
+
+      <div id="message" class="message" hidden></div>
+    </section>
+
+    <section id="agent-results" hidden>
+      <div class="card">
+        <div class="card-head">
+          <h2>Agent run</h2>
+          <span id="run-status" class="pill"></span>
+        </div>
+        <p id="planner-line" class="muted"></p>
+        <div id="planner-warning" class="message info" hidden></div>
+      </div>
+
+      <div class="card">
+        <h2>1. AI plan <small>(checked against the approved-tools list)</small></h2>
+        <p id="plan-summary" class="muted"></p>
+        <div id="plan-unsupported" class="message info" hidden></div>
+        <table id="plan-table"><thead><tr><th>#</th><th>Tool</th><th>Arguments</th><th>Validation</th></tr></thead><tbody></tbody></table>
+        <details><summary>Show raw JSON plan from the AI</summary><pre id="raw-plan"></pre></details>
+      </div>
+
+      <div class="card">
+        <h2>2. Execution</h2>
+        <table id="exec-table"><thead><tr><th>#</th><th>Step</th><th>Status</th><th class="num">Time</th><th>Result</th></tr></thead><tbody></tbody></table>
+      </div>
+
+      <div id="summaries"></div>
+    </section>
+
+    <section id="results" hidden>
+      <div class="stats" id="stats"></div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Cleaning log</h2>
+          <a id="download" class="btn" href="#">Download report (.xlsx)</a>
+        </div>
+        <table id="log-table"><thead><tr><th>Step</th><th>What was done</th><th class="num">Affected</th></tr></thead><tbody></tbody></table>
+      </div>
+
+      <div class="card">
+        <h2>Cleaned data preview <small>(first 10 rows)</small></h2>
+        <div class="scroll"><table id="preview-table"><thead></thead><tbody></tbody></table></div>
+      </div>
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
